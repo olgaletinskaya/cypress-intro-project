@@ -1,5 +1,5 @@
 Cypress.Commands.add('login', (email, password) => {
-  cy.visit('https://guest:welcome2qauto@qauto.forstudy.space')
+  cy.visit('/')
 
   cy.contains('button', 'Sign In').click()
 
