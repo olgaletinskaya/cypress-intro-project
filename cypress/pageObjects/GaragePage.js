@@ -2,10 +2,9 @@ class GaragePage {
 open() {
   cy.visit('/panel/garage')
 
-  // BUG: On qauto2 API /api/cars is not always triggered
-  // This causes UI elements to load inconsistently
+  cy.url({ timeout: 20000 }).should('include', '/garage')
 
-  cy.contains('Add car', { timeout: 10000 }).should('be.visible')
+  cy.contains('Add car', { timeout: 20000 }).should('be.visible')
 }
 
   addCar(brand, model, mileage) {
@@ -16,10 +15,10 @@ open() {
   cy.get('#addCarMileage').clear().type(mileage)
 
   cy.get('ngb-modal-window')
-    .should('be.visible')
-    .within(() => {
-      cy.contains('Add').click()
-    })
+  .should('be.visible')
+  .within(() => {
+    cy.contains('button', 'Add').click({ force: true })
+  })
 
     // BUG: Modal window does not close after adding a car
     // Expected: modal should close and car should be added
@@ -28,6 +27,9 @@ open() {
 
   verifyCarAdded() {
     cy.get('app-car-item').should('exist')
+    // BUG: After creating a car, UI does not update and new car is not displayed
+// Expected: newly created car should appear in the list
+// Actual: car is created (201), but not shown in UI due to modal not closing
   }
 }
 

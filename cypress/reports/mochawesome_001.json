@@ -1,0 +1,105 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 1,
+    "passes": 1,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-04-05T13:27:30.389Z",
+    "end": "2026-04-05T13:27:39.199Z",
+    "duration": 8810,
+    "testsRegistered": 1,
+    "passPercent": 100,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "057909b4-d8bd-4639-9508-cecb256c1919",
+      "title": "",
+      "fullFile": "cypress\\e2e\\garage.cy.js",
+      "file": "cypress\\e2e\\garage.cy.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "a84f9a2a-7c32-46ba-9bc5-f7767ad99ab4",
+          "title": "Garage",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should add car and create expense via API",
+              "fullTitle": "Garage should add car and create expense via API",
+              "timedOut": null,
+              "duration": 8700,
+              "state": "passed",
+              "speed": "medium",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.login(Cypress.env('email'), Cypress.env('password'));\n_GaragePage.default.open();\ncy.intercept('POST', '**/api/cars').as('createCar');\n_GaragePage.default.addCar('BMW', '5', '123');\ncy.wait('@createCar').then(interception => {\n  expect(interception.response.statusCode).to.eq(201);\n  const carId = interception.response.body.data.id;\n  cy.wrap(carId).as('carId');\n});\n// ШАГ 3 — API проверка машины\ncy.get('@carId').then(carId => {\n  cy.request('/api/cars').then(response => {\n    expect(response.status).to.eq(200);\n    const cars = response.body.data;\n    const createdCar = cars.find(car => car.id === carId);\n    expect(createdCar).to.exist;\n    expect(createdCar.brand).to.eq('BMW');\n  });\n});\n// ШАГ 4 — создание expense\ncy.get('@carId').then(carId => {\n  cy.createExpense(carId, 10, 200).then(response => {\n    expect(response.status).to.eq(200);\n  });\n});\n_ExpensesPage.default.verifyExpenseInUI(10, 200);",
+              "err": {},
+              "uuid": "899a2ac9-4154-4752-9288-6e49f56d0576",
+              "parentUUID": "a84f9a2a-7c32-46ba-9bc5-f7767ad99ab4",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "899a2ac9-4154-4752-9288-6e49f56d0576"
+          ],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 8700,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "7.1.4"
+    },
+    "marge": {
+      "options": {
+        "reportDir": "cypress/reports",
+        "overwrite": false,
+        "html": true,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}
