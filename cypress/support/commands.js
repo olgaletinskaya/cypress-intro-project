@@ -1,25 +1,35 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+Cypress.Commands.add('login', (email, password) => {
+  cy.visit('/')
+
+  cy.contains('button', 'Sign In').click()
+
+  cy.get('#signinEmail').type(email)
+  cy.get('#signinPassword').type(password, { sensitive: true })
+
+  // 👇ловим запрос логина
+  cy.intercept('POST', '**/api/auth/signin').as('login')
+
+  cy.contains('Login').click()
+
+  //  ЖДЁМ логин API
+  cy.wait('@login').then((interception) => {
+    expect(interception.response.statusCode).to.eq(200)
+  })
+
+  //  проверяем что реально залогинились
+  cy.contains('Garage', { timeout: 10000 }).should('be.visible')
+})
+
+Cypress.Commands.add('createExpense', (carId, liters, cost) => {
+  return cy.request({
+    method: 'POST',
+    url: '/api/expenses',
+    body: {
+  carId: carId,
+  liters: liters,
+  totalCost: cost,
+  mileage: 200, // 
+  reportedAt: new Date().toISOString()
+}
+  })
+})
